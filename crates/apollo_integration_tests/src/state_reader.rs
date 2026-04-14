@@ -155,8 +155,8 @@ impl StorageTestSetup {
         test_defined_accounts: Vec<AccountTransactionGenerator>,
         chain_info: &ChainInfo,
         storage_exec_paths: Option<StorageExecutablePaths>,
+        preset_test_contracts: PresetTestContracts,
     ) -> Self {
-        let preset_test_contracts = PresetTestContracts::new();
         // TODO(yair): Avoid cloning.
         let classes = TestClasses::new(&test_defined_accounts, preset_test_contracts.clone());
 
@@ -255,13 +255,13 @@ impl StorageTestSetup {
 }
 
 #[derive(Clone)]
-struct PresetTestContracts {
+pub struct PresetTestContracts {
     pub default_test_contracts: Vec<Contract>,
     pub erc20_contract: Contract,
 }
 
 impl PresetTestContracts {
-    pub fn new() -> Self {
+    pub(crate) fn new() -> Self {
         let into_contract = |contract: FeatureContract| Contract {
             contract,
             sender_address: contract.get_instance_address(0),
@@ -281,7 +281,7 @@ impl PresetTestContracts {
         Self { default_test_contracts, erc20_contract }
     }
 
-    fn new_for_proof_flow() -> Self {
+    pub(crate) fn new_for_proof_flow() -> Self {
         let into_contract = |contract: FeatureContract| Contract {
             contract,
             sender_address: contract.get_instance_address(0),
