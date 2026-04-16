@@ -1,7 +1,7 @@
 use std::collections::{BTreeMap, HashMap, HashSet};
 
 use apollo_integration_tests::state_reader::{
-    integration_chain_info,
+    integration_test_chain_info,
     proof_flow_integration_genesis_data,
     ProofFlowGenesisClasses,
 };
@@ -308,7 +308,7 @@ pub(crate) async fn commit_initial_state_diff(
 /// Returns the state data and the genesis `ThinStateDiff` for `state_diff_commitment` overriding.
 pub(crate) async fn create_proof_flow_integration_initial_state()
 -> (InitialStateData<DictStateReader>, ThinStateDiff) {
-    let chain_info = integration_chain_info();
+    let chain_info = integration_test_chain_info();
     let (thin, classes) = proof_flow_integration_genesis_data(&chain_info);
     let class_hash_to_class = contract_class_mapping_from_proof_flow_genesis_classes(&classes);
 
