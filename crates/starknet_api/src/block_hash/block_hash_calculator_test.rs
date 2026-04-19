@@ -114,10 +114,10 @@ async fn test_block_hash_regression(
 
     let expected_hash = match block_hash_version {
         BlockHashVersion::V0_13_2 => {
-            felt!("0xe248d6ce583f8fa48d1d401d4beb9ceced3733e38d8eacb0d8d3669a7d901c")
+            felt!("0x79099b0b10ebf5ca122cfd52d4422fa88f4039163b9876ff3a579d313828e17")
         }
         BlockHashVersion::V0_13_4 => {
-            felt!("0x3d6174623c812f5dc03fa3faa07c42c06fd90ad425629ee5f39e149df65c3ca")
+            felt!("0x5feb7ed966b6173584cacd4941a4c78191a9754af59afcaedb284008257c3bc")
         }
     };
 
