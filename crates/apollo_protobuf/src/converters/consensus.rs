@@ -241,6 +241,14 @@ impl TryFrom<protobuf::ProposalInit> for ProposalInit {
             l1_data_gas_price_wei,
             starknet_version,
             version_constant_commitment,
+            fee_proposal: GasPrice(
+                value
+                    .fee_proposal
+                    .ok_or(ProtobufConversionError::MissingField {
+                        field_description: "ProposalInit::fee_proposal",
+                    })?
+                    .into(),
+            ),
         })
     }
 }
@@ -262,6 +270,7 @@ impl From<ProposalInit> for protobuf::ProposalInit {
             l1_data_gas_price_wei: Some(value.l1_data_gas_price_wei.0.into()),
             starknet_version: value.starknet_version.to_string(),
             version_constant_commitment: Some(value.version_constant_commitment.into()),
+            fee_proposal: Some(value.fee_proposal.0.into()),
         }
     }
 }
