@@ -34,14 +34,14 @@ use crate::initial_state::OsExecutionContracts;
 use crate::test_manager::FUNDED_ACCOUNT_ADDRESS;
 use crate::tests::NON_TRIVIAL_RESOURCE_BOUNDS;
 
-pub(crate) struct ExecutionOutput<S: StateReader + Send> {
-    pub(crate) execution_outputs: Vec<TransactionExecutionOutput>,
-    pub(crate) final_state: CachedState<S>,
+pub struct ExecutionOutput<S: StateReader + Send> {
+    pub execution_outputs: Vec<TransactionExecutionOutput>,
+    pub final_state: CachedState<S>,
 }
 
 /// Executes the given transactions on the given state and block context with default execution
 /// configuration.
-pub(crate) fn execute_transactions<S: StateReader + Send>(
+pub fn execute_transactions<S: StateReader + Send>(
     initial_state: S,
     txs: &[Transaction],
     block_context: BlockContext,
@@ -90,7 +90,7 @@ pub(crate) fn execute_transactions<S: StateReader + Send>(
     ExecutionOutput { execution_outputs, final_state }
 }
 
-pub(crate) fn create_cairo1_bootstrap_declare_tx(
+pub fn create_cairo1_bootstrap_declare_tx(
     feature_contract: FeatureContract,
     execution_contracts: &mut OsExecutionContracts,
 ) -> AccountTransaction {
@@ -99,7 +99,7 @@ pub(crate) fn create_cairo1_bootstrap_declare_tx(
 }
 
 /// Create a declare tx from the funded account. Optionally creates the tx as a bootstrap-declare.
-pub(crate) fn create_declare_tx(
+pub fn create_declare_tx(
     feature_contract: FeatureContract,
     nonce_manager: &mut NonceManager,
     execution_contracts: &mut OsExecutionContracts,
@@ -148,7 +148,7 @@ pub(crate) fn create_declare_tx(
 /// Gets the extended initial reads for the OS run.
 /// The extended initial reads are the initial reads with the class hash and nonce of each accessed
 /// contract.
-pub(crate) fn get_extended_initial_reads<S: StateReader>(state: &CachedState<S>) -> StateMaps {
+pub fn get_extended_initial_reads<S: StateReader>(state: &CachedState<S>) -> StateMaps {
     let raw_initial_reads = state.get_initial_reads().unwrap();
     // Populate the state initial reads with the class hash and nonce of each accessed contract.
     for contract_address in raw_initial_reads.get_contract_addresses() {
@@ -167,7 +167,7 @@ pub(crate) fn get_extended_initial_reads<S: StateReader>(state: &CachedState<S>)
     extended_initial_reads
 }
 
-pub(crate) fn maybe_dummy_block_hash_and_number(
+pub fn maybe_dummy_block_hash_and_number(
     block_number: BlockNumber,
 ) -> Option<(BlockNumber, BlockHash)> {
     if block_number.0 < STORED_BLOCK_HASH_BUFFER {
@@ -178,7 +178,7 @@ pub(crate) fn maybe_dummy_block_hash_and_number(
     Some((BlockNumber(old_block_number), block_hash))
 }
 
-pub(crate) fn divide_vec_into_n_parts<T>(mut vec: Vec<T>, n: usize) -> Vec<Vec<T>> {
+pub fn divide_vec_into_n_parts<T>(mut vec: Vec<T>, n: usize) -> Vec<Vec<T>> {
     assert!(n > 0, "Number of parts must be positive");
     let minimal_items_per_part = vec.len() / n;
     let remainder = vec.len() % n;
@@ -192,7 +192,7 @@ pub(crate) fn divide_vec_into_n_parts<T>(mut vec: Vec<T>, n: usize) -> Vec<Vec<T
     items_per_part
 }
 
-pub(crate) fn get_class_info_of_cairo0_contract(
+pub fn get_class_info_of_cairo0_contract(
     contract_class: DeprecatedContractClass,
 ) -> ClassInfo {
     let abi_length = contract_class.abi.as_ref().unwrap().len();
@@ -204,7 +204,7 @@ pub(crate) fn get_class_info_of_cairo0_contract(
     }
 }
 
-pub(crate) fn get_class_info_of_feature_contract(feature_contract: FeatureContract) -> ClassInfo {
+pub fn get_class_info_of_feature_contract(feature_contract: FeatureContract) -> ClassInfo {
     match feature_contract.get_class() {
         ContractClass::V0(contract_class) => get_class_info_of_cairo0_contract(contract_class),
         ContractClass::V1((contract_class, sierra_version)) => {
@@ -219,7 +219,7 @@ pub(crate) fn get_class_info_of_feature_contract(feature_contract: FeatureContra
     }
 }
 
-pub(crate) fn get_class_hash_of_feature_contract(feature_contract: FeatureContract) -> ClassHash {
+pub fn get_class_hash_of_feature_contract(feature_contract: FeatureContract) -> ClassHash {
     match feature_contract.get_class() {
         ContractClass::V0(class) => ClassHash(compute_deprecated_class_hash(&class).unwrap()),
         ContractClass::V1(_) => feature_contract.get_sierra().calculate_class_hash(),
@@ -227,7 +227,7 @@ pub(crate) fn get_class_hash_of_feature_contract(feature_contract: FeatureContra
 }
 
 /// Utility method to update a map of expected storage updates.
-pub(crate) fn update_expected_storage(
+pub fn update_expected_storage(
     expected_storage_updates: &mut HashMap<
         ContractAddress,
         HashMap<StarknetStorageKey, StarknetStorageValue>,
@@ -248,7 +248,7 @@ pub(crate) fn update_expected_storage(
 
 /// Given the first block number in the multiblock and the number of blocks in the multiblock,
 /// update the expected storage updates for the block hash contract.
-pub(crate) fn update_expected_storage_updates_for_block_hash_contract(
+pub fn update_expected_storage_updates_for_block_hash_contract(
     expected_storage_updates: &mut HashMap<
         ContractAddress,
         HashMap<StarknetStorageKey, StarknetStorageValue>,

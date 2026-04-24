@@ -156,7 +156,7 @@ impl BlockContext {
     }
 
     /// Returns the virtual OS config hash, computing and caching it on first access.
-    pub(crate) fn virtual_os_config_hash(&self) -> Felt {
+    pub fn virtual_os_config_hash(&self) -> Felt {
         *self.virtual_os_config_hash.get_or_init(|| {
             OsChainInfo::from(&self.chain_info)
                 .compute_virtual_os_config_hash()

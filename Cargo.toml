@@ -115,6 +115,7 @@ members = [
   "crates/starknet_proof_verifier",
   "crates/starknet_transaction_prover",
   "crates/tower_ohttp",
+  "crates/zetina_v2_flow_tests",
   "toml_test_utils",
   "workspace_tests",
 ]

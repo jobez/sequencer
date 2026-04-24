@@ -11,7 +11,7 @@ exhaustive_fuzz_test = []
 fuzz_test_debug = []
 long_fuzz_test = []
 
-[dev-dependencies]
+[dependencies]
 assert_matches.workspace = true
 blockifier = { workspace = true, features = ["reexecution", "testing"] }
 blockifier_test_utils.workspace = true

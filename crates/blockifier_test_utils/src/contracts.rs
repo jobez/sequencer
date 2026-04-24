@@ -75,6 +75,7 @@ const MOCK_STAKING_CONTRACT_BASE: u32 = 18 * CLASS_HASH_BASE;
 const FUZZ_TEST_BASE: u32 = 19 * CLASS_HASH_BASE;
 const FUZZ_TEST2_BASE: u32 = 20 * CLASS_HASH_BASE;
 const FUZZ_TEST_ORCHESTRATOR_BASE: u32 = 21 * CLASS_HASH_BASE;
+const ZETINA_REGISTRY_V2_BASE: u32 = 22 * CLASS_HASH_BASE;
 
 // Contract names.
 const ACCOUNT_LONG_VALIDATE_NAME: &str = "account_with_long_validate";
@@ -87,6 +88,7 @@ const LEGACY_CONTRACT_NAME: &str = "legacy_test_contract";
 const SECURITY_TEST_CONTRACT_NAME: &str = "security_tests_contract";
 const TEST_CONTRACT_NAME: &str = "test_contract";
 const TEST_CONTRACT2_NAME: &str = "test_contract2";
+const ZETINA_REGISTRY_V2_NAME: &str = "zetina_registry_v2";
 const CAIRO_STEPS_TEST_CONTRACT_NAME: &str = "cairo_steps_test_contract";
 const EXECUTION_INFO_V1_CONTRACT_NAME: &str = "test_contract_execution_info_v1";
 const EMPTY_ACCOUNT_NAME: &str = "empty_account";
@@ -130,6 +132,7 @@ pub enum FeatureContract {
     SecurityTests,
     TestContract(CairoVersion),
     TestContract2,
+    ZetinaRegistryV2,
     CairoStepsTestContract,
     SierraExecutionInfoV1Contract(RunnableCairo1),
     MetaTx(RunnableCairo1),
@@ -155,7 +158,7 @@ impl FeatureContract {
             | Self::SecurityTests
             | Self::TestContract2
             | Self::TxInfoWriter => CairoVersion::Cairo0,
-            Self::LegacyTestContract | Self::CairoStepsTestContract | Self::Experimental => {
+            Self::LegacyTestContract | Self::CairoStepsTestContract | Self::Experimental | Self::ZetinaRegistryV2 => {
                 CairoVersion::Cairo1(RunnableCairo1::Casm)
             }
             Self::SierraExecutionInfoV1Contract(runnable_version)
@@ -193,6 +196,7 @@ impl FeatureContract {
             | Self::TestContract2
             | Self::CairoStepsTestContract
             | Self::Experimental
+            | Self::ZetinaRegistryV2
             | Self::LegacyTestContract
             | Self::TxInfoWriter => {
                 panic!("{self:?} contract has no configurable version.")
@@ -316,7 +320,8 @@ impl FeatureContract {
                 Self::LegacyTestContract => LEGACY_CONTRACT_BASE,
                 Self::SecurityTests => SECURITY_TEST_CONTRACT_BASE,
                 Self::TestContract(_) => TEST_CONTRACT_BASE,
-                Self::CairoStepsTestContract => CAIRO_STEPS_TEST_CONTRACT_BASE,
+                Self::ZetinaRegistryV2 => ZETINA_REGISTRY_V2_BASE,
+            Self::CairoStepsTestContract => CAIRO_STEPS_TEST_CONTRACT_BASE,
                 Self::SierraExecutionInfoV1Contract(_) => SIERRA_EXECUTION_INFO_V1_CONTRACT_BASE,
                 Self::EmptyAccount(_) => EMPTY_ACCOUNT_BASE,
                 Self::MetaTx(_) => META_TX_CONTRACT_BASE,
@@ -349,6 +354,7 @@ impl FeatureContract {
             Self::LegacyTestContract => LEGACY_CONTRACT_NAME,
             Self::SecurityTests => SECURITY_TEST_CONTRACT_NAME,
             Self::TestContract(_) => TEST_CONTRACT_NAME,
+            Self::ZetinaRegistryV2 => ZETINA_REGISTRY_V2_NAME,
             Self::CairoStepsTestContract => CAIRO_STEPS_TEST_CONTRACT_NAME,
             Self::SierraExecutionInfoV1Contract(_) => EXECUTION_INFO_V1_CONTRACT_NAME,
             Self::EmptyAccount(_) => EMPTY_ACCOUNT_NAME,
@@ -463,6 +469,7 @@ impl FeatureContract {
                     | FeatureContract::CairoStepsTestContract
                     | FeatureContract::SierraExecutionInfoV1Contract(_)
                     | FeatureContract::EmptyAccount(_)
+                    | FeatureContract::ZetinaRegistryV2
                     | FeatureContract::MetaTx(_)
                     | FeatureContract::MockStakingContract(_)
                     | FeatureContract::FuzzTest(_)
@@ -535,6 +542,7 @@ impl FeatureContract {
             | Self::CairoStepsTestContract
             | Self::Experimental
             | Self::TestContract2
+            | Self::ZetinaRegistryV2
             | Self::SecurityTests
             | Self::TxInfoWriter => {
                 vec![*self]

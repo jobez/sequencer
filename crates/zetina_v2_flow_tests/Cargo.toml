@@ -1,0 +1,26 @@
+[package]
+name = "zetina_v2_flow_tests"
+version.workspace = true
+edition.workspace = true
+repository.workspace = true
+license-file.workspace = true
+description = "Zetina v2 flow tests: demonstrates SNIP-36 virtual transaction proof_facts using the sequencer's test infrastructure."
+
+[dev-dependencies]
+blockifier = { workspace = true, features = ["reexecution", "testing"] }
+blockifier_test_utils.workspace = true
+itertools.workspace = true
+rstest.workspace = true
+starknet-types-core.workspace = true
+starknet_api = { workspace = true, features = ["testing"] }
+starknet_committer = { workspace = true, features = ["testing"] }
+starknet_os = { workspace = true, features = ["include_program_output", "testing"] }
+starknet_patricia = { workspace = true, features = ["testing"] }
+starknet_patricia_storage = { workspace = true, features = ["testing"] }
+starknet_transaction_prover.workspace = true
+tokio.workspace = true
+starknet_os_flow_tests = { path = "../starknet_os_flow_tests" }
+zetina-v2-common = { path = "../../../stwo/local-proving-lab/zetina-v2/crates/common" }
+
+[lints]
+workspace = true
