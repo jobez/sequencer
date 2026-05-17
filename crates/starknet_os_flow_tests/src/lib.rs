@@ -1,10 +1,8 @@
-#![cfg(test)]
-
-pub(crate) mod fuzz_tests;
-pub(crate) mod initial_state;
-pub(crate) mod special_contracts;
-pub(crate) mod test_manager;
-pub(crate) mod tests;
-pub(crate) mod utils;
-pub(crate) mod virtual_os_test;
-pub(crate) mod virtual_os_test_manager;
+pub mod fuzz_tests;
+pub mod initial_state;
+pub mod special_contracts;
+pub mod test_manager;
+pub mod tests;
+pub mod utils;
+pub mod virtual_os_test;
+pub mod virtual_os_test_manager;

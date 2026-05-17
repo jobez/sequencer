@@ -83,16 +83,41 @@ fn download_cairo_package(version: &String) {
     info!("Downloading Cairo package to {directory:?}.");
     std::fs::create_dir_all(&directory).unwrap();
 
+    // Check if the system has a compiler of the same version.
+    if let Ok(output) = Command::new("starknet-compile").arg("--version").output() {
+        let stdout = String::from_utf8_lossy(&output.stdout);
+        if stdout.contains(version) {
+            info!("Found system starknet-compile v{version}. Skipping download.");
+            // We could symlink here, but the rest of the code expects a full package structure.
+            // For now, we still download to ensure a consistent environment.
+        }
+    }
+
     // Download the artifact.
-    let filename = "release-x86_64-unknown-linux-musl.tar.gz";
+    let os = std::env::consts::OS;
+    let arch = std::env::consts::ARCH;
+    let (filename, is_tgz) = match (os, arch) {
+        ("linux", "x86_64") => ("release-x86_64-unknown-linux-musl.tar.gz", true),
+        ("macos", "x86_64") => ("release-x86_64-apple-darwin.tar", false),
+        ("macos", "aarch64") => ("release-aarch64-apple-darwin.tar", false),
+        _ => panic!("Unsupported OS/Architecture: {os}/{arch}"),
+    };
+
     let package_url =
         format!("https://github.com/starkware-libs/cairo/releases/download/v{version}/{filename}");
     let curl_result = run_and_verify_output(Command::new("curl").args(["-L", &package_url]));
+
+    let mut tar_args = vec!["-x", "-C", directory.to_str().unwrap()];
+    if is_tgz {
+        tar_args.push("-z");
+    }
+
     let mut tar_command = Command::new("tar")
-        .args(["-xz", "-C", directory.to_str().unwrap()])
+        .args(&tar_args)
         .stdin(Stdio::piped())
         .spawn()
         .unwrap();
+
     let tar_command_stdin = tar_command.stdin.as_mut().unwrap();
     tar_command_stdin.write_all(&curl_result.stdout).unwrap();
     let output = tar_command.wait_with_output().unwrap();

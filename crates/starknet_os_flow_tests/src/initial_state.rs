@@ -65,27 +65,27 @@ const STRK_DECIMALS: u8 = 18;
 const STRK_FEE_TOKEN_DEPLOY_SALT: ContractAddressSalt = ContractAddressSalt(Felt::ONE);
 
 /// Trait alias for state readers used in flow tests.
-pub(crate) trait FlowTestState: Default + UpdatableState + Send {}
+pub trait FlowTestState: Default + UpdatableState + Send {}
 impl<S: Default + UpdatableState + Send> FlowTestState for S {}
 
 /// Gathers the information needed to execute a flow test.
-pub(crate) struct InitialStateData<S: FlowTestState> {
-    pub(crate) initial_state: InitialState<S>,
-    pub(crate) nonce_manager: NonceManager,
-    pub(crate) execution_contracts: OsExecutionContracts,
+pub struct InitialStateData<S: FlowTestState> {
+    pub initial_state: InitialState<S>,
+    pub nonce_manager: NonceManager,
+    pub execution_contracts: OsExecutionContracts,
 }
 
 #[derive(Default)]
-pub(crate) struct OsExecutionContracts {
+pub struct OsExecutionContracts {
     // Cairo contracts that are executed during the OS execution.
-    pub(crate) executed: ExecutedContracts,
+    pub executed: ExecutedContracts,
     // Cairo 1 contracts that are declared during the OS execution.
-    pub(crate) declared_class_hash_to_component_hashes:
+    pub declared_class_hash_to_component_hashes:
         HashMap<ClassHash, ContractClassComponentHashes>,
 }
 
 impl OsExecutionContracts {
-    pub(crate) fn add_cairo1_contract(
+    pub fn add_cairo1_contract(
         &mut self,
         casm_contract_class: CasmContractClass,
         sierra: &SierraContractClass,
@@ -95,7 +95,7 @@ impl OsExecutionContracts {
             .insert(sierra.calculate_class_hash(), sierra.get_component_hashes());
     }
 
-    pub(crate) fn add_deprecated_contract(
+    pub fn add_deprecated_contract(
         &mut self,
         class_hash: ClassHash,
         deprecated_contract_class: DeprecatedContractClass,
@@ -105,17 +105,17 @@ impl OsExecutionContracts {
 }
 
 #[derive(Default)]
-pub(crate) struct ExecutedContracts {
-    pub(crate) contracts: BTreeMap<CompiledClassHash, CasmContractClass>,
-    pub(crate) deprecated_contracts: BTreeMap<ClassHash, DeprecatedContractClass>,
+pub struct ExecutedContracts {
+    pub contracts: BTreeMap<CompiledClassHash, CasmContractClass>,
+    pub deprecated_contracts: BTreeMap<ClassHash, DeprecatedContractClass>,
 }
 
 impl ExecutedContracts {
-    pub(crate) fn add_cairo1_contract(&mut self, casm_contract_class: CasmContractClass) {
+    pub fn add_cairo1_contract(&mut self, casm_contract_class: CasmContractClass) {
         self.contracts.insert(casm_contract_class.hash(&HashVersion::V2), casm_contract_class);
     }
 
-    pub(crate) fn add_deprecated_contract(
+    pub fn add_deprecated_contract(
         &mut self,
         class_hash: ClassHash,
         deprecated_contract_class: DeprecatedContractClass,
@@ -124,21 +124,21 @@ impl ExecutedContracts {
     }
 }
 
-pub(crate) struct InitialState<S: FlowTestState> {
-    pub(crate) updatable_state: S,
-    pub(crate) commitment_storage: MapStorage,
+pub struct InitialState<S: FlowTestState> {
+    pub updatable_state: S,
+    pub commitment_storage: MapStorage,
     // Current patricia roots.
-    pub(crate) contracts_trie_root_hash: HashOutput,
-    pub(crate) classes_trie_root_hash: HashOutput,
+    pub contracts_trie_root_hash: HashOutput,
+    pub classes_trie_root_hash: HashOutput,
     // Block context of the last block in the initial state.
-    pub(crate) block_context: BlockContext,
+    pub block_context: BlockContext,
 }
 
 /// Creates the initial state for the flow test which includes:
 /// Declares token and account contracts.
 /// Deploys both contracts and funds the account.
 /// Also deploys extra contracts as requested (and declares them if they are not already declared).
-pub(crate) async fn create_default_initial_state_data<S: FlowTestState, const N: usize>(
+pub async fn create_default_initial_state_data<S: FlowTestState, const N: usize>(
     extra_contracts: [(FeatureContract, Calldata); N],
 ) -> (InitialStateData<S>, [ContractAddress; N]) {
     let (
@@ -204,9 +204,9 @@ pub(crate) async fn create_default_initial_state_data<S: FlowTestState, const N:
 }
 
 struct InitialTransactionsData {
-    pub(crate) transactions: Vec<Transaction>,
-    pub(crate) execution_contracts: OsExecutionContracts,
-    pub(crate) nonce_manager: NonceManager,
+    pub transactions: Vec<Transaction>,
+    pub execution_contracts: OsExecutionContracts,
+    pub nonce_manager: NonceManager,
 }
 
 fn create_default_initial_state_txs_and_contracts<const N: usize>(
@@ -278,7 +278,7 @@ fn create_default_initial_state_txs_and_contracts<const N: usize>(
     )
 }
 
-pub(crate) async fn commit_initial_state_diff(
+pub async fn commit_initial_state_diff(
     committer_state_diff: StateDiff,
 ) -> (StateRoots, MapStorage) {
     let mut facts_db = FactsDb::new(MapStorage::default());
@@ -295,7 +295,7 @@ pub(crate) async fn commit_initial_state_diff(
     (state_roots, facts_db.consume_storage())
 }
 
-pub(crate) fn get_initial_deploy_account_tx() -> DeployAccountTransaction {
+pub fn get_initial_deploy_account_tx() -> DeployAccountTransaction {
     let deploy_account_tx_args = deploy_account_tx_args! {
         class_hash: FeatureContract::AccountWithoutValidations(CairoVersion::Cairo1(RunnableCairo1::Casm)).get_sierra().calculate_class_hash(),
         resource_bounds: ValidResourceBounds::create_for_testing_no_fee_enforcement(),
@@ -306,7 +306,7 @@ pub(crate) fn get_initial_deploy_account_tx() -> DeployAccountTransaction {
 
 /// Creates a deploy-contract tx (from the funded account) and returns the tx and the expected
 /// contract address.
-pub(crate) fn get_deploy_contract_tx_and_address(
+pub fn get_deploy_contract_tx_and_address(
     class_hash: ClassHash,
     ctor_calldata: Calldata,
     nonce: Nonce,
@@ -329,7 +329,7 @@ pub(crate) fn get_deploy_contract_tx_and_address(
     )
 }
 
-pub(crate) fn get_deploy_contract_tx_and_address_with_salt(
+pub fn get_deploy_contract_tx_and_address_with_salt(
     class_hash: ClassHash,
     ctor_calldata: Calldata,
     nonce: Nonce,
@@ -389,7 +389,7 @@ fn strk_fee_token_constructor_calldata() -> Calldata {
 }
 
 /// Calculates the STRK fee token contract address from the deployment parameters.
-pub(crate) fn calculate_strk_fee_token_address() -> ContractAddress {
+pub fn calculate_strk_fee_token_address() -> ContractAddress {
     calculate_contract_address(
         STRK_FEE_TOKEN_DEPLOY_SALT,
         strk_fee_token_class_hash(),
@@ -399,7 +399,7 @@ pub(crate) fn calculate_strk_fee_token_address() -> ContractAddress {
     .unwrap()
 }
 
-pub(crate) fn get_deploy_fee_token_tx_and_address(nonce: Nonce) -> (Transaction, ContractAddress) {
+pub fn get_deploy_fee_token_tx_and_address(nonce: Nonce) -> (Transaction, ContractAddress) {
     let (deploy_contract_tx, contract_address) = get_deploy_contract_tx_and_address_with_salt(
         strk_fee_token_class_hash(),
         strk_fee_token_constructor_calldata(),
