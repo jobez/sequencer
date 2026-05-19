@@ -96,29 +96,29 @@ use crate::utils::{
 
 const SEQUENCER_ADDRESS_FELT: Felt = Felt::from_hex_unchecked(TEST_SEQUENCER_ADDRESS);
 
-pub(crate) static STRK_FEE_TOKEN_ADDRESS: LazyLock<ContractAddress> =
+pub static STRK_FEE_TOKEN_ADDRESS: LazyLock<ContractAddress> =
     LazyLock::new(calculate_strk_fee_token_address);
 /// The address of a funded account that is able to pay fees for transactions.
 /// This address was initialized when creating the default initial state.
-pub(crate) static FUNDED_ACCOUNT_ADDRESS: LazyLock<ContractAddress> =
+pub static FUNDED_ACCOUNT_ADDRESS: LazyLock<ContractAddress> =
     LazyLock::new(|| get_initial_deploy_account_tx().contract_address);
 
 #[derive(Default)]
-pub(crate) struct TestBuilderConfig {
-    pub(crate) use_kzg_da: bool,
-    pub(crate) full_output: bool,
-    pub(crate) private_keys: Option<Vec<Felt>>,
+pub struct TestBuilderConfig {
+    pub use_kzg_da: bool,
+    pub full_output: bool,
+    pub private_keys: Option<Vec<Felt>>,
 }
 
-pub(crate) struct FlowTestTx {
+pub struct FlowTestTx {
     tx: BlockifierTransaction,
     expected_revert_reason: Option<String>,
     event_expectations: Vec<EventPredicateExpectation>,
 }
 
-pub(crate) struct EventPredicateExpectation {
-    pub(crate) description: String,
-    pub(crate) predicate: Box<dyn Fn(&Event) -> bool + Send + Sync>,
+pub struct EventPredicateExpectation {
+    pub description: String,
+    pub predicate: Box<dyn Fn(&Event) -> bool + Send + Sync>,
 }
 
 fn is_fee_token_transfer_to_address_event(address_as_felt: Felt) -> impl Fn(&Event) -> bool {
@@ -133,30 +133,30 @@ fn is_fee_token_transfer_to_sequencer_event(event: &Event) -> bool {
     is_fee_token_transfer_to_address_event(SEQUENCER_ADDRESS_FELT)(event)
 }
 
-fn expect_fee_token_transfer_to_sequencer_event() -> EventPredicateExpectation {
+pub fn expect_fee_token_transfer_to_sequencer_event() -> EventPredicateExpectation {
     EventPredicateExpectation {
         description: "fee transfer to sequencer emits a STRK token event".to_string(),
         predicate: Box::new(is_fee_token_transfer_to_sequencer_event),
     }
 }
 
-pub(crate) struct OsTestExpectedValues {
-    pub(crate) previous_global_root: GlobalRoot,
-    pub(crate) new_global_root: GlobalRoot,
-    pub(crate) previous_block_number: PreviousBlockNumber,
-    pub(crate) new_block_number: BlockNumber,
-    pub(crate) previous_block_hash: BlockHash,
-    pub(crate) new_block_hash: BlockHash,
-    pub(crate) config_hash: Felt,
-    pub(crate) use_kzg_da: bool,
-    pub(crate) full_output: bool,
-    pub(crate) messages_to_l1: Vec<MessageToL1>,
-    pub(crate) messages_to_l2: Vec<MessageToL2>,
-    pub(crate) committed_state_diff: StateDiff,
+pub struct OsTestExpectedValues {
+    pub previous_global_root: GlobalRoot,
+    pub new_global_root: GlobalRoot,
+    pub previous_block_number: PreviousBlockNumber,
+    pub new_block_number: BlockNumber,
+    pub previous_block_hash: BlockHash,
+    pub new_block_hash: BlockHash,
+    pub config_hash: Felt,
+    pub use_kzg_da: bool,
+    pub full_output: bool,
+    pub messages_to_l1: Vec<MessageToL1>,
+    pub messages_to_l2: Vec<MessageToL2>,
+    pub committed_state_diff: StateDiff,
 }
 
 impl OsTestExpectedValues {
-    pub(crate) fn new(
+    pub fn new(
         os_hints: &OsHints,
         messages_to_l1: Vec<MessageToL1>,
         messages_to_l2: Vec<MessageToL2>,
@@ -199,16 +199,16 @@ impl OsTestExpectedValues {
     }
 }
 
-pub(crate) struct OsTestOutput<S: StateReader> {
-    pub(crate) runner_output: StarknetOsRunnerOutput,
-    pub(crate) private_keys: Option<Vec<Felt>>,
-    pub(crate) decompressed_state_diff: StateDiff,
-    pub(crate) final_state: S,
-    pub(crate) expected_values: OsTestExpectedValues,
+pub struct OsTestOutput<S: StateReader> {
+    pub runner_output: StarknetOsRunnerOutput,
+    pub private_keys: Option<Vec<Felt>>,
+    pub decompressed_state_diff: StateDiff,
+    pub final_state: S,
+    pub expected_values: OsTestExpectedValues,
 }
 
 impl<S: FlowTestState> OsTestOutput<S> {
-    pub(crate) fn get_builtin_usage(&self, builtin_name: &BuiltinName) -> usize {
+    pub fn get_builtin_usage(&self, builtin_name: &BuiltinName) -> usize {
         *self
             .runner_output
             .metrics
@@ -218,11 +218,11 @@ impl<S: FlowTestState> OsTestOutput<S> {
             .unwrap()
     }
 
-    pub(crate) fn perform_default_validations(&self) {
+    pub fn perform_default_validations(&self) {
         self.perform_validations(true, None);
     }
 
-    pub(crate) fn perform_validations(
+    pub fn perform_validations(
         &self,
         perform_global_validations: bool,
         partial_state_diff: Option<&StateDiff>,
@@ -236,7 +236,7 @@ impl<S: FlowTestState> OsTestOutput<S> {
     }
 
     #[track_caller]
-    pub(crate) fn assert_account_balance_change(&self, account_address: ContractAddress) {
+    pub fn assert_account_balance_change(&self, account_address: ContractAddress) {
         assert!(
             self.decompressed_state_diff
                 .storage_updates
@@ -247,7 +247,7 @@ impl<S: FlowTestState> OsTestOutput<S> {
     }
 
     #[track_caller]
-    pub(crate) fn assert_storage_diff_eq(
+    pub fn assert_storage_diff_eq(
         &self,
         contract_address: ContractAddress,
         storage_updates: HashMap<Felt, Felt>,
@@ -362,24 +362,24 @@ impl<S: FlowTestState> OsTestOutput<S> {
         }
     }
 
-    pub(crate) fn expect_hint_coverage(&self, test_name: &str) {
+    pub fn expect_hint_coverage(&self, test_name: &str) {
         expect_hint_coverage(&self.runner_output.unused_hints, test_name);
     }
 }
 
 /// Holds the data needed to run the OS and create the test output.
-pub(crate) struct TestRunner<S: FlowTestState> {
-    pub(crate) os_hints: OsHints,
+pub struct TestRunner<S: FlowTestState> {
+    pub os_hints: OsHints,
     // Carries the writes of the entire execution in its cache.
-    pub(crate) entire_cached_state: CachedState<S>,
-    pub(crate) messages_to_l1: Vec<MessageToL1>,
-    pub(crate) messages_to_l2: Vec<MessageToL2>,
-    pub(crate) private_keys: Option<Vec<Felt>>,
+    pub entire_cached_state: CachedState<S>,
+    pub messages_to_l1: Vec<MessageToL1>,
+    pub messages_to_l2: Vec<MessageToL2>,
+    pub private_keys: Option<Vec<Felt>>,
 }
 
 impl<S: FlowTestState> TestRunner<S> {
     /// Runs the OS and creates the test output.
-    pub(crate) fn run(mut self) -> OsTestOutput<S> {
+    pub fn run(mut self) -> OsTestOutput<S> {
         // This cached state holds the diff of the entire execution.
         let entire_state_diff = self.entire_cached_state.to_state_diff().unwrap().state_maps;
         let entire_initial_reads = get_extended_initial_reads(&self.entire_cached_state);
@@ -419,22 +419,22 @@ impl<S: FlowTestState> TestRunner<S> {
 
 /// Builds flow tests by maintaining the initial state and transactions.
 /// Use the builder methods to configure transactions, then call `build()` to get a `TestRunner`.
-pub(crate) struct TestBuilder<S: FlowTestState> {
-    pub(crate) initial_state: InitialState<S>,
-    pub(crate) nonce_manager: NonceManager,
-    pub(crate) execution_contracts: OsExecutionContracts,
-    pub(crate) os_hints_config: OsHintsConfig,
-    pub(crate) private_keys: Option<Vec<Felt>>,
-    pub(crate) virtual_os: bool,
-    pub(crate) messages_to_l1: Vec<MessageToL1>,
-    pub(crate) messages_to_l2: Vec<MessageToL2>,
+pub struct TestBuilder<S: FlowTestState> {
+    pub initial_state: InitialState<S>,
+    pub nonce_manager: NonceManager,
+    pub execution_contracts: OsExecutionContracts,
+    pub os_hints_config: OsHintsConfig,
+    pub private_keys: Option<Vec<Felt>>,
+    pub virtual_os: bool,
+    pub messages_to_l1: Vec<MessageToL1>,
+    pub messages_to_l2: Vec<MessageToL2>,
 
     per_block_txs: Vec<Vec<FlowTestTx>>,
 }
 
 impl<S: FlowTestState> TestBuilder<S> {
     /// Creates a new `TestBuilder` with the provided initial state data.
-    pub(crate) fn new_with_initial_state_data(
+    pub fn new_with_initial_state_data(
         initial_state_data: InitialStateData<S>,
         config: TestBuilderConfig,
         virtual_os: bool,
@@ -467,7 +467,7 @@ impl<S: FlowTestState> TestBuilder<S> {
     /// Creates a new `TestBuilder` with the default initial state.
     /// Optionally provide an array of extra contracts to declare and deploy - the addresses of
     /// these contracts will be returned as an array of the same length.
-    pub(crate) async fn new_with_default_initial_state<const N: usize>(
+    pub async fn new_with_default_initial_state<const N: usize>(
         extra_contracts: [(FeatureContract, Calldata); N],
         config: TestBuilderConfig,
         virtual_os: bool,
@@ -480,39 +480,39 @@ impl<S: FlowTestState> TestBuilder<S> {
         )
     }
 
-    pub(crate) fn next_nonce(&mut self, account_address: ContractAddress) -> Nonce {
+    pub fn next_nonce(&mut self, account_address: ContractAddress) -> Nonce {
         self.nonce_manager.next(account_address)
     }
 
-    pub(crate) fn get_nonce(&self, account_address: ContractAddress) -> Nonce {
+    pub fn get_nonce(&self, account_address: ContractAddress) -> Nonce {
         self.nonce_manager.get(account_address)
     }
 
     /// Returns the first block number to be used for execution (based on the initial state).
-    pub(crate) fn first_block_number(&self) -> BlockNumber {
+    pub fn first_block_number(&self) -> BlockNumber {
         self.initial_state.block_context.block_info().block_number.next().unwrap()
     }
 
     /// Returns the base (previous) block info from the initial state.
     /// In virtual OS mode, this is the block info returned by get_execution_info.
-    pub(crate) fn base_block_info(&self) -> &BlockInfo {
+    pub fn base_block_info(&self) -> &BlockInfo {
         self.initial_state.block_context.block_info()
     }
 
     /// Returns the chain ID from the initial state's block context.
-    pub(crate) fn chain_id(&self) -> ChainId {
+    pub fn chain_id(&self) -> ChainId {
         self.initial_state.block_context.chain_info().chain_id.clone()
     }
 
     /// Computes the virtual OS config hash for proof facts validation using the test environment's
     /// chain info.
-    pub(crate) fn compute_virtual_os_config_hash(&self) -> Felt {
+    pub fn compute_virtual_os_config_hash(&self) -> Felt {
         let chain_info = self.initial_state.block_context.chain_info();
         OsChainInfo::from(chain_info).compute_virtual_os_config_hash().unwrap()
     }
 
     /// Advances the manager to the next block when adding new transactions.
-    pub(crate) fn move_to_next_block(&mut self) {
+    pub fn move_to_next_block(&mut self) {
         // TODO(Yoni): add here useful block info fields like timestamp.
         self.per_block_txs.push(vec![]);
     }
@@ -525,7 +525,7 @@ impl<S: FlowTestState> TestBuilder<S> {
         )
     }
 
-    pub(crate) fn total_txs(&self) -> usize {
+    pub fn total_txs(&self) -> usize {
         self.per_block_txs.iter().map(|block| block.len()).sum()
     }
 
@@ -536,7 +536,7 @@ impl<S: FlowTestState> TestBuilder<S> {
     }
 
     /// Adds a Cairo 1 declare transaction and updates the execution contracts accordingly.
-    pub(crate) fn add_cairo1_declare_tx(
+    pub fn add_cairo1_declare_tx(
         &mut self,
         tx: DeclareTransaction,
         sierra: &SierraContractClass,
@@ -564,7 +564,7 @@ impl<S: FlowTestState> TestBuilder<S> {
         self.execution_contracts.executed.contracts.insert(compiled_class_hash, casm.clone());
     }
 
-    pub(crate) fn add_invoke_tx(
+    pub fn add_invoke_tx(
         &mut self,
         tx: InvokeTransaction,
         expected_revert_reason: Option<String>,
@@ -581,7 +581,7 @@ impl<S: FlowTestState> TestBuilder<S> {
         });
     }
 
-    pub(crate) fn add_invoke_tx_from_args(
+    pub fn add_invoke_tx_from_args(
         &mut self,
         args: InvokeTxArgs,
         revert_reason: Option<String>,
@@ -596,13 +596,13 @@ impl<S: FlowTestState> TestBuilder<S> {
     /// Similar to `add_invoke_tx_from_args`, but with the sender address set to the funded account,
     /// nonce set (and incremented) and resource bounds set to the default (non-trivial).
     /// Assumes the tx should not be reverted.
-    pub(crate) fn add_funded_account_invoke(&mut self, additional_args: InvokeTxArgs) {
+    pub fn add_funded_account_invoke(&mut self, additional_args: InvokeTxArgs) {
         let tx = self.create_funded_account_invoke(additional_args);
         self.add_invoke_tx(tx, None, None);
     }
 
     /// Similar to `add_funded_account_invoke`, but with event expectations.
-    pub(crate) fn add_funded_account_invoke_with_events(
+    pub fn add_funded_account_invoke_with_events(
         &mut self,
         additional_args: InvokeTxArgs,
         event_expectations: Vec<EventPredicateExpectation>,
@@ -613,7 +613,7 @@ impl<S: FlowTestState> TestBuilder<S> {
 
     /// Creates an invoke transaction from the funded account, with nonce set (and incremented)
     /// and resource bounds set to the default (non-trivial).
-    pub(crate) fn create_funded_account_invoke(
+    pub fn create_funded_account_invoke(
         &mut self,
         additional_args: InvokeTxArgs,
     ) -> InvokeTransaction {
@@ -630,7 +630,7 @@ impl<S: FlowTestState> TestBuilder<S> {
         .unwrap()
     }
 
-    pub(crate) fn add_cairo0_declare_tx(&mut self, tx: DeclareTransaction, class_hash: ClassHash) {
+    pub fn add_cairo0_declare_tx(&mut self, tx: DeclareTransaction, class_hash: ClassHash) {
         let ContractClass::V0(class) = tx.class_info.contract_class.clone() else {
             panic!("Expected a V0 contract class");
         };
@@ -644,7 +644,7 @@ impl<S: FlowTestState> TestBuilder<S> {
         self.execution_contracts.executed.deprecated_contracts.insert(class_hash, class);
     }
 
-    pub(crate) fn add_deploy_account_tx(&mut self, tx: DeployAccountTransaction) {
+    pub fn add_deploy_account_tx(&mut self, tx: DeployAccountTransaction) {
         self.last_block_txs_mut().push(FlowTestTx {
             tx: BlockifierTransaction::new_for_sequencing(ExecutableTransaction::Account(
                 AccountTransaction::DeployAccount(tx),
@@ -654,7 +654,7 @@ impl<S: FlowTestState> TestBuilder<S> {
         });
     }
 
-    pub(crate) fn add_l1_handler_tx(
+    pub fn add_l1_handler_tx(
         &mut self,
         tx: ExecutableL1HandlerTransaction,
         expected_revert_reason: Option<String>,
@@ -677,7 +677,7 @@ impl<S: FlowTestState> TestBuilder<S> {
         });
     }
 
-    pub(crate) fn add_l1_handler(
+    pub fn add_l1_handler(
         &mut self,
         contract_address: ContractAddress,
         entry_point_name: &str,
@@ -699,12 +699,12 @@ impl<S: FlowTestState> TestBuilder<S> {
         self.add_l1_handler_tx(tx, expected_revert_reason);
     }
 
-    pub(crate) fn add_fund_address_tx_with_default_amount(&mut self, address: ContractAddress) {
+    pub fn add_fund_address_tx_with_default_amount(&mut self, address: ContractAddress) {
         let transfer_amount = 2 * NON_TRIVIAL_RESOURCE_BOUNDS.max_possible_fee(Tip(0)).0;
         self.add_fund_address_tx(address, transfer_amount);
     }
 
-    pub(crate) fn add_fund_address_tx(&mut self, address: ContractAddress, amount: u128) {
+    pub fn add_fund_address_tx(&mut self, address: ContractAddress, amount: u128) {
         let calldata = create_calldata(
             *STRK_FEE_TOKEN_ADDRESS,
             "transfer",
@@ -721,7 +721,7 @@ impl<S: FlowTestState> TestBuilder<S> {
 
     /// Divides the current transactions into the specified number of blocks.
     /// Panics if there is not exactly one block to divide.
-    pub(crate) fn divide_transactions_into_n_blocks(&mut self, n_blocks: usize) {
+    pub fn divide_transactions_into_n_blocks(&mut self, n_blocks: usize) {
         assert_eq!(
             self.per_block_txs.len(),
             1,
@@ -816,7 +816,7 @@ impl<S: FlowTestState> TestBuilder<S> {
 
     /// Builds the test runner from the current state and transactions.
     /// Returns a `TestRunner` that can be used to run the OS and get the test output.
-    pub(crate) async fn build(self) -> TestRunner<S> {
+    pub async fn build(self) -> TestRunner<S> {
         // TODO(Yoni): make this func sync.
         let mut os_block_inputs = vec![];
         let mut state = CachedState::new(self.initial_state.updatable_state);
@@ -956,13 +956,13 @@ impl<S: FlowTestState> TestBuilder<S> {
     }
 
     /// Builds and runs the test, returning the test output.
-    pub(crate) async fn build_and_run(self) -> OsTestOutput<S> {
+    pub async fn build_and_run(self) -> OsTestOutput<S> {
         self.build().await.run()
     }
 }
 
 impl TestBuilder<DictStateReader> {
-    pub(crate) async fn create_standard<const N: usize>(
+    pub async fn create_standard<const N: usize>(
         extra_contracts: [(FeatureContract, Calldata); N],
     ) -> (Self, [ContractAddress; N]) {
         Self::create_standard_with_config(extra_contracts, TestBuilderConfig::default()).await
@@ -971,14 +971,14 @@ impl TestBuilder<DictStateReader> {
     /// Creates a new `TestBuilder` with the default initial state and the provided config.
     /// Uses `DictStateReader` as the state type.
     /// Returns the manager and an array of addresses for any extra contracts deployed.
-    pub(crate) async fn create_standard_with_config<const N: usize>(
+    pub async fn create_standard_with_config<const N: usize>(
         extra_contracts: [(FeatureContract, Calldata); N],
         config: TestBuilderConfig,
     ) -> (Self, [ContractAddress; N]) {
         Self::new_with_default_initial_state(extra_contracts, config, false).await
     }
 
-    pub(crate) async fn create_standard_virtual<const N: usize>(
+    pub async fn create_standard_virtual<const N: usize>(
         extra_contracts: [(FeatureContract, Calldata); N],
     ) -> (Self, [ContractAddress; N]) {
         Self::new_with_default_initial_state(extra_contracts, TestBuilderConfig::default(), true)

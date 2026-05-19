@@ -15104,6 +15104,36 @@ dependencies = [
 ]
 
 [[package]]
+name = "zetina-v2-common"
+version = "0.1.0"
+dependencies = [
+ "primitive-types",
+ "serde",
+ "starknet-types-core",
+ "starknet_api",
+]
+
+[[package]]
+name = "zetina_v2_flow_tests"
+version = "0.0.0"
+dependencies = [
+ "blockifier",
+ "blockifier_test_utils",
+ "itertools 0.12.1",
+ "rstest",
+ "starknet-types-core",
+ "starknet_api",
+ "starknet_committer",
+ "starknet_os",
+ "starknet_os_flow_tests",
+ "starknet_patricia",
+ "starknet_patricia_storage",
+ "starknet_transaction_prover",
+ "tokio",
+ "zetina-v2-common",
+]
+
+[[package]]
 name = "zip"
 version = "0.6.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
